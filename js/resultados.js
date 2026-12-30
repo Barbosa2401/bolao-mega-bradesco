@@ -119,7 +119,13 @@ const ResultadosModule = (() => {
     const inputs = getInputsSorteio();
     inputs.forEach((inp, idx) => {
       inp.addEventListener('input', () => {
-        if (inp.value.length >= 2 && idx < inputs.length - 1) inputs[idx + 1].focus();
+        // Remove qualquer caractere que não seja número e limita a 2 dígitos
+        inp.value = inp.value.replace(/\D/g, '').slice(0, 2);
+
+        // Quando digitar 2 dígitos, pula automaticamente para a próxima bolinha
+        if (inp.value.length === 2 && idx < inputs.length - 1) {
+          inputs[idx + 1].focus();
+        }
       });
     });
   }

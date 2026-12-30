@@ -1093,3 +1093,15 @@ body {
     font-weight: 900;
   }
 }
+
+/* Remove as setinhas dos inputs numéricos na Conferência Oficial */
+.draw-ball-input::-webkit-outer-spin-button,
+.draw-ball-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.draw-ball-input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
