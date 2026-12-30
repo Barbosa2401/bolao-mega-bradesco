@@ -291,16 +291,15 @@
 
       <!-- ==================== 4. CADASTRAR JOGOS (VOLANTE INTERATIVO) ==================== -->
       <section id="page-cadastrar-palpites" class="page-section">
-        <div class="card">
           <div class="card-header">
-            <h3>Cadastro de Jogos (6 Dezenas por Jogo)</h3>
-            <p class="text-muted">Clique nas bolinhas de 01 a 60 para selecionar as 6 dezenas e clique em <strong>Adicionar jogo</strong>.</p>
+            <h3>Cadastro de Jogos (6 a 8 Dezenas por Jogo)</h3>
+            <p class="text-muted">Escolha a quantidade de dezenas (6, 7 ou 8), clique nas bolinhas de 01 a 60 e clique em <strong>Adicionar jogo</strong>.</p>
           </div>
 
           <div class="volante-controls">
             <div class="volante-control-item">
               <label for="qtdDezenasSurpresinha">Qtd. dezenas</label>
-              <input type="number" id="qtdDezenasSurpresinha" class="form-control form-control-sm" value="6" min="6" max="6" readonly style="width:72px; text-align:center;">
+              <input type="number" id="qtdDezenasSurpresinha" class="form-control form-control-sm" value="6" min="6" max="8" style="width:72px; text-align:center;">
             </div>
             <button type="button" id="btnSurpresinhaVolante" class="btn btn-outline-gold">
               🎲 Surpresinha
@@ -311,7 +310,7 @@
           </div>
 
           <p class="volante-status-text">
-            Dezenas selecionadas: <strong id="volanteContador">0</strong> / 6
+            Dezenas selecionadas: <strong id="volanteContador">0</strong> / <span id="volanteMaxLabel">6</span>
             <span id="volantePreviewTexto" class="volante-preview-inline"></span>
           </p>
 

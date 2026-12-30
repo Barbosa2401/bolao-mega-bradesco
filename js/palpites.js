@@ -1,17 +1,31 @@
 /**
- * Módulo de Cadastro via Volante Interativo (01 a 60) e Visualização de Jogos
+ * Módulo de Cadastro via Volante Interativo (01 a 60) — Suporte a 6, 7 ou 8 dezenas
  */
 const PalpitesModule = (() => {
-  const MAX_DEZENAS = 6;
+  const MIN_DEZENAS = 6;
+  const MAX_LIMIT_DEZENAS = 8;
   let selecionadas = [];
 
-  function parseEValidarDezenas(inputStr) {
+  function getMaxDezenasAtual() {
+    const input = document.getElementById('qtdDezenasSurpresinha');
+    let val = parseInt(input?.value, 10) || MIN_DEZENAS;
+    if (val < MIN_DEZENAS) val = MIN_DEZENAS;
+    if (val > MAX_LIMIT_DEZENAS) val = MAX_LIMIT_DEZENAS;
+    return val;
+  }
+
+  function parseEValidarDezenas(inputStr, exigirExato = null) {
     const limpo = String(inputStr || '').trim();
-    if (!limpo) return { valid: false, error: 'Campo vazio. Insira 6 dezenas entre 01 e 60.' };
+    if (!limpo) return { valid: false, error: 'Campo vazio. Insira de 6 a 8 dezenas entre 01 e 60.' };
 
     const tokens = limpo.split(/[\s,;\-\/]+/).filter(Boolean);
-    if (tokens.length !== 6) {
-      return { valid: false, error: `Você informou ${tokens.length} número(s). Cada jogo deve ter exatamente 6 dezenas.` };
+
+    if (exigirExato !== null) {
+      if (tokens.length !== exigirExato) {
+        return { valid: false, error: `Você informou ${tokens.length} número(s). Informe exatamente ${exigirExato} dezenas.` };
+      }
+    } else if (tokens.length < MIN_DEZENAS || tokens.length > MAX_LIMIT_DEZENAS) {
+      return { valid: false, error: `Você informou ${tokens.length} número(s). Cada jogo deve ter entre ${MIN_DEZENAS} e ${MAX_LIMIT_DEZENAS} dezenas.` };
     }
 
     const numeros = [];
@@ -27,9 +41,9 @@ const PalpitesModule = (() => {
     return { valid: true, dezenas: numeros };
   }
 
-  function gerarSurpresinha() {
+  function gerarSurpresinha(qtd) {
     const set = new Set();
-    while (set.size < MAX_DEZENAS) set.add(Math.floor(Math.random() * 60) + 1);
+    while (set.size < qtd) set.add(Math.floor(Math.random() * 60) + 1);
     return Array.from(set).sort((a, b) => a - b);
   }
 
@@ -62,12 +76,13 @@ const PalpitesModule = (() => {
   }
 
   function toggleDezena(num) {
+    const maxAtual = getMaxDezenasAtual();
     const idx = selecionadas.indexOf(num);
     if (idx !== -1) {
       selecionadas.splice(idx, 1);
     } else {
-      if (selecionadas.length >= MAX_DEZENAS) {
-        App.showToast(`Você já selecionou ${MAX_DEZENAS} dezenas! Clique em "Adicionar jogo".`, true);
+      if (selecionadas.length >= maxAtual) {
+        App.showToast(`Você já selecionou ${maxAtual} dezenas! Clique em "Adicionar jogo" ou aumente a Qtd. dezenas (até 8).`, true);
         return;
       }
       selecionadas.push(num);
@@ -80,15 +95,18 @@ const PalpitesModule = (() => {
   }
 
   function atualizarStatusVolante() {
+    const maxAtual = getMaxDezenasAtual();
     const contador = document.getElementById('volanteContador');
+    const maxLabel = document.getElementById('volanteMaxLabel');
     const preview = document.getElementById('volantePreviewTexto');
     const btnAdd = document.getElementById('btnAdicionarJogoVolante');
 
     if (contador) contador.textContent = selecionadas.length;
+    if (maxLabel) maxLabel.textContent = maxAtual;
     if (preview) preview.textContent = selecionadas.length > 0 ? `(${selecionadas.map(StorageManager.padDezena).join(' - ')})` : '';
     if (btnAdd) {
-      btnAdd.disabled = selecionadas.length !== MAX_DEZENAS;
-      btnAdd.style.opacity = selecionadas.length === MAX_DEZENAS ? '1' : '0.6';
+      btnAdd.disabled = selecionadas.length !== maxAtual;
+      btnAdd.style.opacity = selecionadas.length === maxAtual ? '1' : '0.6';
     }
   }
 
@@ -99,16 +117,33 @@ const PalpitesModule = (() => {
   }
 
   function aplicarSurpresinhaVolante() {
-    selecionadas = gerarSurpresinha();
+    const maxAtual = getMaxDezenasAtual();
+    selecionadas = gerarSurpresinha(maxAtual);
     document.querySelectorAll('.volante-ball').forEach(b => {
       b.classList.toggle('selected', selecionadas.includes(parseInt(b.dataset.num, 10)));
     });
     atualizarStatusVolante();
   }
 
+  function aoAlterarQtdDezenas() {
+    const input = document.getElementById('qtdDezenasSurpresinha');
+    const maxAtual = getMaxDezenasAtual();
+    if (input) input.value = maxAtual;
+
+    // Se o usuário reduziu a quantidade (ex: de 8 para 6), remove as excedentes
+    if (selecionadas.length > maxAtual) {
+      selecionadas = selecionadas.slice(0, maxAtual);
+      document.querySelectorAll('.volante-ball').forEach(b => {
+        b.classList.toggle('selected', selecionadas.includes(parseInt(b.dataset.num, 10)));
+      });
+    }
+    atualizarStatusVolante();
+  }
+
   function adicionarJogoDoVolante() {
-    if (selecionadas.length !== MAX_DEZENAS) {
-      App.showToast(`Selecione exatamente ${MAX_DEZENAS} dezenas para adicionar o jogo.`, true);
+    const maxAtual = getMaxDezenasAtual();
+    if (selecionadas.length !== maxAtual) {
+      App.showToast(`Selecione exatamente ${maxAtual} dezenas para adicionar o jogo.`, true);
       return;
     }
 
@@ -125,7 +160,7 @@ const PalpitesModule = (() => {
 
     StorageManager.save();
     limparSelecaoVolante();
-    App.showToast(`Jogo #${String(proximoNumero).padStart(2, '0')} adicionado com sucesso!`);
+    App.showToast(`Jogo #${String(proximoNumero).padStart(2, '0')} (${maxAtual} dezenas) adicionado com sucesso!`);
     App.refreshAll();
   }
 
@@ -137,11 +172,11 @@ const PalpitesModule = (() => {
           <span class="text-muted">${StorageManager.formatDate(j.dataCadastro)}</span>
         </div>
         <div class="game-participant">${ParticipantesModule.escapeHtml(j.participanteNome)}</div>
-        <div class="game-balls">
+        <div class="game-balls" style="flex-wrap:wrap;">
           ${j.dezenas.map(d => `<span class="ball">${StorageManager.padDezena(d)}</span>`).join('')}
         </div>
         <div class="game-card-footer">
-          <span>ID: ${j.id.slice(-6)}</span>
+          <span>ID: ${j.id.slice(-6)} • ${j.dezenas.length} dez.</span>
           <div class="btn-group">
             <button class="btn btn-outline btn-sm" onclick="PalpitesModule.abrirModalEditar('${j.id}')" title="Editar">✏️ Editar</button>
             <button class="btn btn-outline-danger btn-sm" onclick="PalpitesModule.excluir('${j.id}')" title="Excluir">🗑️</button>
@@ -159,7 +194,7 @@ const PalpitesModule = (() => {
     if (qtdRecentes) qtdRecentes.textContent = state.palpites.length;
     if (listaRecentes) {
       listaRecentes.innerHTML = state.palpites.length === 0
-        ? `<div class="text-muted" style="grid-column:1/-1;text-align:center;padding:20px;">Nenhum jogo adicionado ainda. Selecione 6 bolinhas acima!</div>`
+        ? `<div class="text-muted" style="grid-column:1/-1;text-align:center;padding:20px;">Nenhum jogo adicionado ainda. Selecione de 6 a 8 bolinhas acima!</div>`
         : state.palpites.slice().reverse().map(j => renderCardJogoHTML({ ...j, participanteNome: obterNomeParticipante(j) })).join('');
     }
 
@@ -239,6 +274,8 @@ const PalpitesModule = (() => {
 
   function init() {
     renderVolanteGrid();
+    document.getElementById('qtdDezenasSurpresinha')?.addEventListener('change', aoAlterarQtdDezenas);
+    document.getElementById('qtdDezenasSurpresinha')?.addEventListener('input', aoAlterarQtdDezenas);
     document.getElementById('btnSurpresinhaVolante')?.addEventListener('click', aplicarSurpresinhaVolante);
     document.getElementById('btnLimparVolante')?.addEventListener('click', limparSelecaoVolante);
     document.getElementById('btnAdicionarJogoVolante')?.addEventListener('click', adicionarJogoDoVolante);
@@ -253,7 +290,7 @@ const PalpitesModule = (() => {
       const preview = document.getElementById('editPalpitePreview');
       if (!preview) return;
       preview.style.color = res.valid ? '#15803d' : 'var(--red)';
-      preview.textContent = res.valid ? `Ordenado: ${res.dezenas.map(StorageManager.padDezena).join(' - ')}` : res.error;
+      preview.textContent = res.valid ? `Ordenado (${res.dezenas.length} dez.): ${res.dezenas.map(StorageManager.padDezena).join(' - ')}` : res.error;
     });
 
     document.getElementById('btnExportPalpitesExcel')?.addEventListener('click', () => RelatoriosModule.exportarPalpitesCSV());

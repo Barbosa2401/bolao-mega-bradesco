@@ -18,7 +18,7 @@ const ResultadosModule = (() => {
   function conferir(e) {
     e.preventDefault();
     const inputs = getInputsSorteio();
-    const validacao = PalpitesModule.parseEValidarDezenas(inputs.map(i => i.value.trim()).join(' '));
+    const validacao = PalpitesModule.parseEValidarDezenas(inputs.map(i => i.value.trim()).join(' '), 6);
     if (!validacao.valid) { App.showToast(`Resultado inválido: ${validacao.error}`, true); return; }
 
     StorageManager.getState().sorteioOficial = validacao.dezenas;

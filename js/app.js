@@ -76,6 +76,7 @@ const App = (() => {
     const totalCotas = state.participantes.reduce((acc, p) => acc + (Number(p.cotas) || 0), 0);
     const totalPalpites = state.palpites.length;
     const pct = totais.totalEsperado > 0 ? ((totais.totalRecebido / totais.totalEsperado) * 100).toFixed(1) : 0;
+    const totalDezenas = state.palpites.reduce((acc, j) => acc + (Array.isArray(j.dezenas) ? j.dezenas.length : 0), 0);
 
     document.getElementById('kpiTotalParticipantes').textContent = totais.totalParticipantes;
     document.getElementById('kpiTotalCotas').textContent = `${totalCotas} cota(s) adquirida(s)`;
@@ -86,7 +87,7 @@ const App = (() => {
     document.getElementById('kpiValorEsperado').textContent = StorageManager.formatCurrency(totais.totalEsperado);
     document.getElementById('kpiValorPendente').textContent = StorageManager.formatCurrency(totais.totalPendente);
     document.getElementById('kpiTotalPalpites').textContent = totalPalpites;
-    document.getElementById('kpiTotalDezenas').textContent = totalPalpites * 6;
+    document.getElementById('kpiTotalDezenas').textContent = totalDezenas;
 
     renderCharts(totais);
   }
